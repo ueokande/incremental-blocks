@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brick Frontier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect x=%221%22 y=%222%22 width=%226%22 height=%223%22 fill=%22%234f9fd0%22/%3E%3Crect x=%229%22 y=%222%22 width=%226%22 height=%223%22 fill=%22%23f0cf55%22/%3E%3Ccircle cx=%228%22 cy=%229%22 r=%221.6%22 fill=%22%23fff3b0%22/%3E%3Crect x=%224%22 y=%2213%22 width=%228%22 height=%222%22 fill=%22%2370e4d0%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Brick Frontier</h1>
+  <div class="money"><span class="label">資源</span><b id="money">0</b><small id="income"></small></div>
+  <div id="progress" class="progress"></div>
+  <nav>
+    <button id="mapBtn" title="全体マップ (M)">全体マップ <kbd>M</kbd></button>
+    <button id="pauseBtn" title="一時停止 (P)">一時停止 <kbd>P</kbd></button>
+    <button id="settingsBtn">設定</button>
+  </nav>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="scene" aria-label="ブロック崩し画面"></canvas>
+    <div class="touch" aria-label="タッチ操作">
+      <button id="backBtn" class="hold">▼ 後退</button>
+      <button id="autoBtn">自動: OFF</button>
+      <button id="fwdBtn" class="hold">▲ 前進</button>
+    </div>
+  </section>
+  <aside id="side">
+    <section><h2>強化</h2><div id="shop"></div></section>
+    <section>
+      <h2>バー <small id="barCount"></small></h2>
+      <div id="bars"></div>
+      <button id="deployBtn" class="wide">追加バーを配備…</button>
+    </section>
+    <section><h2>記録</h2><dl id="stats"></dl></section>
+  </aside>
+</main>
+<footer>
+  <b>操作</b> マウス/ドラッグ・A D・← → でバーを左右に移動（作業範囲の外へ動かすと範囲ごとスライド）。W S・↑ ↓ で前進・後退。クリック/タップ/Space で発射。
+  Q 自動/手動、E 自動前進、Tab または 1〜8 で操作するバーを切替、M 全体マップ、P 一時停止。
+</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="mapDlg">
+  <div class="mapwrap">
+    <canvas id="map" width="360" height="720"></canvas>
+    <div class="mapside">
+      <h2 id="mapTitle">全体マップ</h2>
+      <div class="tabs">
+        <button id="modeView" class="on">表示・選択</button>
+        <button id="modeDeploy">配備</button>
+      </div>
+      <p id="mapHint" class="hint"></p>
+      <div id="mapInfo" class="info"></div>
+      <div id="selBox"></div>
+      <ul class="legend">
+        <li><i style="background:#4f9fd0"></i>土塊</li><li><i style="background:#8a78d6"></i>岩盤</li>
+        <li><i style="background:#c0814a"></i>鋼壁（硬い）</li><li><i style="background:#f0605e"></i>爆薬（連鎖）</li>
+        <li><i style="background:#f0cf55"></i>鉱脈（高価値）</li><li><i style="background:#5df0c4"></i>結晶（隠し部屋）</li>
+        <li><i style="background:#fff"></i>コア</li><li><i style="background:#161c28"></i>未探索</li>
+      </ul>
+      <button id="closeMap" class="wide">閉じる (Esc)</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settingsDlg">
+  <h2>設定</h2>
+  <label>効果音 <input id="setVolume" type="range" min="0" max="1" step="0.05"></label>
+  <label>粒子演出 <select id="setParticles"><option value="0">なし</option><option value="1">少なめ</option><option value="2">多め</option></select></label>
+  <label>画面振動 <select id="setShake"><option value="0">なし</option><option value="0.5">弱</option><option value="1">標準</option></select></label>
+  <label><input id="setPerf" type="checkbox"> 性能表示（FPS・処理時間）</label>
+  <p id="storageInfo" class="hint"></p>
+  <div class="row">
+    <button id="exportBtn">保存データを書き出し</button>
+    <button id="resetBtn" class="danger">最初からやり直す…</button>
+  </div>
+  <button id="closeSettings" class="wide">閉じる</button>
+</dialog>
+
+<script type="module" src="src/main.js"></script>
+<script>
+  // ES modules do not load from file://. Explain how to start instead of showing a dead page.
+  setTimeout(function () {
+    if (window.__bf) return;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;display:grid;place-items:center;background:#101724;color:#e6edf7;font:15px system-ui;z-index:99;padding:16px;text-align:center';
+    d.innerHTML = location.protocol === 'file:'
+      ? '<div><h2>ローカルサーバーで開いてください</h2><p>このフォルダで <code>python3 -m http.server 8000</code> を実行し、<br>http://localhost:8000/ を開きます。</p></div>'
+      : '<div><h2>読み込みに失敗しました</h2><p>ページを再読み込みしてください。</p></div>';
+    document.body.appendChild(d);
+  }, 2500);
+</script>
+</body>
+</html>
